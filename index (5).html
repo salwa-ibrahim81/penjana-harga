@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Harga & Penjana Konten untuk Peniaga Makanan</title>
+<style>
+:root{--g:#1F6F5C;--gold:#E0A526;--l:#E8F3EF;--c:#FFF8E7;--ink:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f7f6;color:var(--ink);line-height:1.45}
+header{background:var(--g);color:#fff;padding:22px 16px;text-align:center;border-bottom:5px solid var(--gold)}
+header h1{margin:0;font-size:1.35rem}
+header p{margin:6px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+h2{margin:0 0 12px;font-size:1.05rem;color:var(--g)}
+label{display:block;font-weight:600;font-size:.88rem;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #c5d6d0;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--g);color:#fff;font-size:1.05rem;font-weight:700;margin-top:14px;cursor:pointer}
+button.alt{background:var(--gold);color:#222}
+button.small{width:auto;padding:8px 14px;font-size:.85rem;margin:8px 0 0;border-radius:8px}
+.pecah{width:100%;border-collapse:collapse;font-size:.92rem}.pecah td{padding:8px 6px;border-bottom:1px solid #e1ece8}.pecah td:last-child{text-align:right;font-weight:600}.pecah .jum td{background:var(--l);color:var(--g);font-weight:700;border-bottom:0}
+.pkg th{font-size:.75rem;text-align:right;color:#555;padding:6px;border-bottom:2px solid #d5e4de}.pkg th:first-child{text-align:left}.pkg td{text-align:right;font-weight:600}.pkg td:first-child{text-align:left}.pkg .rugi td{color:#8a1f11;background:#fdecea}
+.hint{font-size:.8rem;color:#666;margin-top:4px;white-space:pre-line}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--l);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.25rem;color:var(--g)}
+.stat span{font-size:.78rem;color:#555}
+.price-opts{display:grid;gap:10px;margin-top:12px}
+.opt{border:2px solid #d5e4de;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#fff;text-align:left}
+.opt.sel{border-color:var(--gold);background:var(--c)}
+.opt small{color:#666;display:block}
+.opt strong{font-size:1.2rem;color:var(--g);white-space:nowrap}
+.cap{background:var(--c);border:1.5px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px;white-space:pre-wrap;font-size:.95rem}
+.tag{display:inline-block;background:var(--g);color:#fff;font-size:.72rem;padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.warn{background:#fdecea;color:#8a1f11;padding:10px;border-radius:10px;font-size:.88rem;margin-top:10px;display:none}
+.ok{color:var(--g);font-size:.8rem;font-weight:700;margin-left:8px;min-height:1em}
+@media print{header,#inputs,button,footer,.price-opts,#opts{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+#hasil{display:none}
+footer{text-align:center;font-size:.78rem;color:#777;padding:10px 16px 28px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalkulator Harga & Penjana Konten</h1>
+  <p>Untuk peniaga makanan: tahu letak harga berapa, tahu nak tulis apa</p>
+</header>
+<main>
+
+<div id="inputs">
+<div class="card">
+  <h2>1. Maklumat Produk</h2>
+  <label for="nama">Nama kuih / makanan</label>
+  <input id="nama" placeholder="Contoh: Kuih Bahulu Cermai">
+  <div class="row">
+    <div><label for="unitjenis">Jual dalam bentuk</label>
+      <select id="unitjenis">
+        <option>biji</option><option>bekas</option><option>bungkus</option><option>kotak</option><option>tin</option><option>set</option><option>pinggan</option>
+      </select></div>
+    <div><label for="stail">Gaya caption</label>
+      <select id="stail">
+        <option value="santai">Santai & mesra</option>
+        <option value="kenduri">Tempahan kenduri / hari raya</option>
+        <option value="harian">Jualan harian / stok</option>
+      </select></div>
+  </div>
+  <label for="platform">Platform</label>
+  <select id="platform">
+    <option value="facebook">Facebook (lebih lengkap)</option>
+    <option value="threads">Threads (santai & ringkas)</option>
+    <option value="whatsapp">WhatsApp (terus kepada tempahan)</option>
+  </select>
+  <label for="ciri">Keistimewaan (pilihan)</label>
+  <input id="ciri" placeholder="Contoh: lembut, manis berpatutan, tanpa pewarna">
+</div>
+
+<div class="card">
+  <h2>2. Kira Kos</h2>
+  <div class="row">
+    <div><label for="kosbahan">Kos bahan 1 resipi (RM)</label><input id="kosbahan" type="number" min="0" step="0.01" inputmode="decimal" placeholder="30"></div>
+    <div><label for="hasil_unit">Hasil 1 resipi (unit)</label><input id="hasil_unit" type="number" min="0" step="1" inputmode="numeric" placeholder="50"></div>
+  </div>
+  <div class="row">
+    <div><label for="kospek">Pembungkusan seunit (RM)</label><input id="kospek" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.10"></div>
+    <div><label for="koslain">Gas / upah 1 resipi (RM)</label><input id="koslain" type="number" min="0" step="0.01" inputmode="decimal" placeholder="5"></div>
+  </div>
+  <div class="hint">Gas, elektrik, upah dan kos lain dibahagikan kepada setiap unit secara automatik. Semua kos mesti 0 atau lebih.</div>
+  <div class="hint"><b>Markup atas kos:</b> peratus dikira daripada kos, bukan harga jual. Contoh: kos RM1.00, markup 50%, harga jual RM1.50, untung RM0.50 (itu hanya 33% daripada harga jual, dipaparkan sebagai Margin).</div>
+  <div class="row">
+    <div><label for="untung">Markup atas kos (%)</label><input id="untung" type="number" min="0" inputmode="numeric" value="50"></div>
+    <div><label for="pasaran">Harga pasaran (pilihan, RM)</label><input id="pasaran" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.00"></div>
+  </div>
+  <button id="btnKira">Kira & Jana Caption</button>
+  <div class="warn" id="warn"></div>
+</div>
+</div>
+<div id="hasil">
+  <div class="card">
+    <h2>3. Kos & Cadangan Harga</h2>
+    <div class="stats">
+      <div class="stat"><b id="rKos">-</b><span>Kos sebenar seunit</span></div>
+      <div class="stat"><b id="rHarga">-</b><span>Harga jualan dipilih</span></div>
+      <div class="stat"><b id="rUntung">-</b><span>Untung seunit</span></div>
+      <div class="stat"><b id="rMargin">-</b><span>Margin (untung daripada harga jual)</span></div>
+    </div>
+    <h2 style="margin-top:16px">Pecahan Kos Seunit</h2>
+    <table class="pecah" id="pecahKos"></table>
+    <h2 style="margin-top:16px">Pilih Harga Jualan</h2>
+    <div class="price-opts" id="opts"></div>
+    <div class="hint" id="pasarNota"></div>
+    <h2 style="margin-top:16px">Harga Pakej (5, 10, 20 unit)</h2>
+    <label for="diskaun">Diskaun pakej</label>
+    <select id="diskaun"><option value="0">Tiada diskaun</option><option value="5" selected>5%</option><option value="10">10%</option><option value="15">15%</option></select>
+    <table class="pecah pkg" id="pakej"></table>
+    <div class="hint" id="pakejNota"></div>
+    <button class="alt" id="btnRingkas">Salin Ringkasan Harga</button><div class="ok" id="okRingkas"></div>
+    <label for="bil">Contoh: jika dapat jual (unit sehari)</label>
+    <input id="bil" type="number" min="0" inputmode="numeric" value="50">
+    <div class="stats" style="margin-top:10px">
+      <div class="stat"><b id="rSehari">-</b><span>Untung sehari</span></div>
+      <div class="stat"><b id="rSebulan">-</b><span>Untung 26 hari</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Caption Siap Salin</h2>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:0 0 12px"><input type="checkbox" id="guna_pakej" style="width:auto"> Masukkan harga pakej dalam caption (Facebook & WhatsApp)</label>
+    <div class="hint" id="pakejWarn" style="color:#8a1f11;display:none">Ada pakej yang rugi pada diskaun ini. Semak jadual harga pakej sebelum siarkan caption.</div>
+    <div id="caps"></div>
+    <button class="alt" id="btnLagi">Jana 3 Caption Baharu</button>
+    <button id="btnSemua">Salin Semua Caption</button><div class="ok" id="okSemua"></div>
+    <button class="alt" id="btnCetak">Cetak / Simpan PDF</button>
+  </div>
+</div>
+
+</main>
+<footer>Dibina oleh Siti Salwa Ibrahim</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var rm=function(n){var t=Math.abs(n).toFixed(2);return (n<0&&t!=='0.00'?'-':'')+'RM'+t};
+  var pilih=1, harga=[], data={};
+
+  function bundar(x){ // bundarkan ke 5 sen terdekat (ke atas)
+    return Math.ceil(x*20-1e-9)/20;
+  }
+  function pilihHarga(i){
+    pilih=i; var h=harga[i];
+    $('rHarga').textContent=rm(h.v);
+    var u=h.v-data.kos;
+    $('rUntung').textContent=rm(u);
+    $('rMargin').textContent=(h.v>0?(u/h.v*100).toFixed(0):0)+'%';
+    var opts=$('opts').children;
+    for(var k=0;k<opts.length;k++) opts[k].className='opt'+(k===i?' sel':'');
+    hitungHari(); banding(); pakej(); captions();
+  }
+  function banding(){
+    var el=$('pasarNota'), h=harga[pilih].v, p=data.pas, kos=data.kos;
+    var t='Kos seunit '+rm(kos)+'. Harga dibundarkan ke 5 sen terdekat.';
+    if(!(p>0)){el.textContent=t+' Isi harga pasaran untuk bandingkan harga anda.';return;}
+    var d=h-p, ad=Math.abs(d), pct=(ad/p*100).toFixed(0);
+    t='Harga pasaran: '+rm(p)+'\nHarga cadangan anda: '+rm(h)+'\n';
+    if(ad<0.005) t+='Harga anda sama dengan harga pasaran.';
+    else if(d>0) t+='Harga anda LEBIH TINGGI '+rm(ad)+' ('+pct+'%) daripada pasaran. Pastikan ada kelebihan seperti rasa, saiz atau kemasan.';
+    else t+='Harga anda LEBIH RENDAH '+rm(ad)+' ('+pct+'%) daripada pasaran.';
+    if(p<kos) t+='\nAmaran: harga pasaran ('+rm(p)+') lebih rendah daripada kos anda ('+rm(kos)+'). Mengikut harga itu anda akan rugi '+rm(kos-p)+' seunit.';
+    else t+='\nJika ikut harga pasaran, untung anda '+rm(p-kos)+' seunit.';
+    el.textContent=t;
+  }
+  function pakej(){
+    var h=harga[pilih].v, kos=data.kos, d=parseFloat($('diskaun').value)||0, rows='', rugi=false, tipis=false, info=[];
+    data.pakej=[];
+    [5,10,20].forEach(function(n){
+      var normal=h*n, pk=bundar(normal*(1-d/100)), k=kos*n, u=pk-k, m=pk>0?u/pk*100:0, jim=normal-pk;
+      data.pakej.push({n:n,normal:normal,pk:pk,k:k,u:u,m:m,jim:jim});
+      if(u<0) rugi=true; else if(m<15) tipis=true;
+      rows+='<tr'+(u<0?' class="rugi"':'')+'><td>'+n+' '+data.jenis+'</td><td>'+rm(pk)+'</td><td>'+rm(u)+'</td><td>'+m.toFixed(0)+'%</td></tr>';
+    });
+    $('pakej').innerHTML='<tr><th>Pakej</th><th>Harga pakej</th><th>Untung</th><th>Margin</th></tr>'+rows;
+    var p=data.pakej[0], jimat=p.jim>0?'Pelanggan jimat '+rm(p.jim)+' untuk 5 '+data.jenis+'. ':'';
+    var nota=jimat;
+    if(rugi) nota+='Amaran: ada pakej yang rugi. Kurangkan diskaun atau naikkan harga seunit.';
+    else if(tipis) nota+='Perhatian: margin pakej di bawah 15%, untung agak nipis.';
+    else nota+='Semua pakej masih ada untung.';
+    // diskaun maksimum supaya margin >= 15%
+    var maxd=Math.max(0,Math.floor((1-kos/(h*0.85))*100));
+    nota+=' Diskaun maksimum yang masih beri margin 15% pada harga ini: '+maxd+'%.';
+    $('pakejNota').textContent=nota;
+    $('pakejWarn').style.display=rugi?'block':'none';
+  }
+  function hitungHari(){
+    var h=harga[pilih]; if(!h) return;
+    var n=Math.max(0,parseFloat($('bil').value)||0), u=h.v-data.kos;
+    $('rSehari').textContent=rm(u*n);
+    $('rSebulan').textContent=rm(u*n*26);
+  }
+  function kira(){
+    var nama=$('nama').value.trim();
+    var kb=parseFloat($('kosbahan').value), hu=parseFloat($('hasil_unit').value);
+    var kp=parseFloat($('kospek').value)||0, kl=parseFloat($('koslain').value)||0;
+    var up=parseFloat($('untung').value); if(isNaN(up)) up=50;
+    var w=$('warn'); w.style.display='none';
+    var ralat=function(m){w.textContent=m;w.style.display='block'};
+    var kosRaw={'Kos bahan':$('kosbahan').value,'Pembungkusan':$('kospek').value,'Gas / upah':$('koslain').value};
+    if(!nama||!Number.isFinite(kb)||!Number.isFinite(hu)||hu<=0){ralat('Sila isi nama produk, kos bahan dan hasil resipi (mesti lebih daripada 0).');return;}
+    for(var k in kosRaw){ if(kosRaw[k]!==''){var kv=parseFloat(kosRaw[k]); if(!Number.isFinite(kv)||kv<0){ralat(k+' mesti nombor 0 atau lebih. Kos tidak boleh negatif.');return;}} }
+    if(kb<0){ralat('Kos bahan tidak boleh negatif.');return;}
+    if(!Number.isFinite(up)||up<0){ralat('Peratus markup mesti nombor 0 atau lebih.');return;}
+    var pv=$('pasaran').value; if(pv!==''&&(!Number.isFinite(parseFloat(pv))||parseFloat(pv)<0)){ralat('Harga pasaran mesti nombor 0 atau lebih.');return;}
+    var kBahan=kb/hu, kLain=kl/hu, kos=kBahan+kp+kLain;
+    data={kos:kos,kBahan:kBahan,kPek:kp,kLain:kLain,nama:nama,jenis:$('unitjenis').value,ciri:$('ciri').value.trim(),stail:$('stail').value,platform:$('platform').value};
+    var pas=parseFloat($('pasaran').value);
+    harga=[
+      {t:'Untung rendah',d:'Markup atas kos 30%, sesuai jualan banyak',v:bundar(kos*1.3)},
+      {t:'Disyorkan',d:'Markup atas kos '+up+'% (pilihan anda)',v:bundar(kos*(1+up/100))},
+      {t:'Premium',d:'Markup atas kos '+(up+50)+'%, tempahan / hadiah',v:bundar(kos*(1+(up+50)/100))}
+    ];
+    var o=$('opts'); o.innerHTML='';
+    harga.forEach(function(h,i){
+      var b=document.createElement('div'); b.className='opt';
+      b.innerHTML='<div><b>'+h.t+'</b><small>'+h.d+'</small></div><strong>'+rm(h.v)+'</strong>';
+      b.onclick=function(){pilihHarga(i)}; o.appendChild(b);
+    });
+    $('rKos').textContent=rm(kos);
+    $('pecahKos').innerHTML='<tr><td>Kos bahan seunit</td><td>'+rm(kBahan)+'</td></tr><tr><td>Kos pembungkusan</td><td>'+rm(kp)+'</td></tr><tr><td>Kos gas & upah seunit</td><td>'+rm(kLain)+'</td></tr><tr class="jum"><td>Jumlah kos seunit</td><td>'+rm(kos)+'</td></tr>';
+    data.pas=(pas>=0)?pas:NaN;
+    $('hasil').style.display='block';
+    seen={}; picks=[]; pilihHarga(1);
+    $('hasil').scrollIntoView({behavior:'smooth'});
+  }
+
+  // ---- Bank ayat: setiap gaya ada pembuka, isi, ajakan dan hashtag berasingan ----
+  // Token: {n}=nama, {h}=harga, {c}=keistimewaan (ayat), {j}=unit
+  var BANK={
+    santai:{
+      hook:['{n} dah siap! 😍','Pagi-pagi lagi dah ada {n} 🥰','Siapa nak {n}? 🙋‍♀️','Rindu {n}? Hari ini ada! 😋','Bau {n} satu rumah, jom rasa 🤤','Tiba-tiba teringin {n}? Saya ada 😉','Habis kerja rumah, terus siap {n} 💪','Ada orang tanya, jadi saya buat lagi: {n} 🥳'],
+      body:['{C}','Buatan sendiri, bukan beli luar.','Dibuat segar, bukan stok lama.','Bahan pilihan, rasa macam buatan mak.','Sesuai untuk minum petang atau bawa ke rumah kawan.','Anak-anak pun suka, orang dewasa lagi tambah.'],
+      cta:['Nak order? WhatsApp saya sekarang ya 📲','Komen "NAK" dan saya mesej awak ✅','PM saya untuk tempah, stok terhad 🛒','Mesej awal, jangan menyesal bila habis 🙏','Tag kawan yang suka {n} 💛','Share kepada kawan yang mesti suka ni 🔁'],
+      tags:['#jualanmakanan #kuihrumahan','#homemade #jomorder','#makananrumahan #sokongperniagaankecil','#kuihtradisional #pesanawal']
+    },
+    kenduri:{
+      hook:['TEMPAHAN KENDURI & MAJLIS 🎉','Nak buat majlis? Serahkan pada kami 🙌','Kenduri tak lengkap tanpa {n} ✨','Tempahan {n} untuk majlis anda dibuka 📢','Hari raya hampir tiba, slot tempahan {n} dibuka 🌙','Majlis kahwin, aqiqah atau kenduri, {n} sedia ditempah 🤝','Jangan tunggu saat akhir, tempah {n} sekarang ⏰'],
+      body:['{C}','Disediakan kemas, sesuai untuk hidangan tetamu.','Boleh tempah ikut bilangan yang anda mahu.','Hasil buatan sendiri, bukan ambil dari kedai lain.','Tepat masa, kemas dan berpatutan.','Sudah ramai pelanggan ulang tempah.'],
+      cta:['Hubungi saya untuk quotation dan semak tarikh 📲','WhatsApp sekarang, slot terhad dan ikut giliran 📅','Tempah awal supaya tarikh anda terjamin ✅','Mesej bilangan dan tarikh majlis, saya sahkan segera 💬','Deposit boleh dibincangkan semasa tempahan 🤝'],
+      tags:['#tempahankenduri #kateringrumah','#tempahanraya #kuihraya','#makanankenduri #tempahanmajlis','#kateringkecil #pesananawal']
+    },
+    harian:{
+      hook:['STOK HARI INI 📢','Dah siap masak! {n} baru keluar 🔥','Hari ini ada {n} 😋','{n} fresh dari dapur, siapa cepat dia dapat 🏃','Stok {n} terhad hari ini ⚠️','Buka order {n} untuk hari ini 🛵','Update hari ini: {n} ready! ✅'],
+      body:['{C}','Buatan segar pagi tadi.','Masak sendiri, kualiti dijaga.','Sesuai untuk bekal, sarapan atau minum petang.','Kuantiti dihadkan setiap hari.','Ambil sendiri atau COD kawasan sekitar.'],
+      cta:['Mesej saya sebelum habis ya 📩','COD atau ambil sendiri boleh, WhatsApp dulu 📲','Siapa nak, komen sekarang, saya simpan untuk awak 💬','Hantar mesej, saya sediakan terus ✅','Yang terlewat, saya buat lagi esok. Tempah dari sekarang 🙏'],
+      tags:['#jualanharian #makanantempatan','#stokharini #kuihrumahan','#jualanonline #makananhomemade','#cod #ambilsendiri']
+    }
+  };
+  var picks=[]; // senarai [hook,body,cta,tags] bagi 3 caption semasa
+  var seen={};  // kombinasi yang sudah dipaparkan
+  var BODYSPLIT=['',''];
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function pickSet(bank){
+    var out=[], tries=0, usedHook={};
+    while(out.length<3 && tries<200){
+      tries++;
+      var p=[rnd(bank.hook.length),rnd(bank.body.length),rnd(bank.cta.length),rnd(bank.tags.length)];
+      var key=data.stail+'|'+p.join('-');
+      if(seen[key]||usedHook[p[0]]&&tries<150) continue;
+      seen[key]=1; usedHook[p[0]]=1; out.push(p);
+    }
+    while(out.length<3){ // semua kombinasi habis (jarang): benarkan ulang
+      out.push([rnd(bank.hook.length),rnd(bank.body.length),rnd(bank.cta.length),rnd(bank.tags.length)]);
+    }
+    return out;
+  }
+  function baharu(){ picks=pickSet(BANK[data.stail]); }
+  function bina(p){
+    var bank=BANK[data.stail], n=data.nama, hs=rm(harga[pilih].v)+' / '+data.jenis, pf=data.platform;
+    var ciri=data.ciri? data.ciri.charAt(0).toUpperCase()+data.ciri.slice(1).replace(/\.$/,'')+'.' : '';
+    var body=bank.body[p[1]];
+    if(body==='{C}') body= ciri || 'Rasa yang anda cari, harga yang berpatutan.';
+    var tagN='#'+n.replace(/[^A-Za-z0-9]+/g,'');
+    var hook=bank.hook[p[0]], cta=bank.cta[p[2]], tags=bank.tags[p[3]], txt;
+    var pkBlok='';
+    if($('guna_pakej').checked && data.pakej && pf!=='threads'){
+      pkBlok='🎁 Harga pakej'+(parseFloat($('diskaun').value)>0?' (jimat '+$('diskaun').value+'%)':'')+'\n'+data.pakej.map(function(x){return '• '+x.n+' '+data.jenis+': '+rm(x.pk)}).join('\n');
+    }
+    if(pf==='threads'){
+      // santai, ringkas, 1 hashtag sahaja, tanpa senarai langkah
+      txt=hook+'\n'+body+' '+hs+'.\n'+cta.replace(/\s*[^\w\s"]+$/,'')+'\n'+tagN;
+    } else if(pf==='whatsapp'){
+      // terus kepada tempahan, tiada hashtag
+      txt='Assalamualaikum 👋\n'+hook+'\n'+body+'\n\nHarga: '+hs+(pkBlok?'\n\n'+pkBlok:'')+'\n\nUntuk tempah, balas dengan:\n1. Nama\n2. Kuantiti\n3. Tarikh & cara ambil (COD / ambil sendiri / hantar)\n\nSaya sahkan semula selepas dapat maklumat. Terima kasih 🙏';
+    } else {
+      // facebook: lengkap, ada ruangan maklumat & cara tempah
+      txt=hook+'\n\n'+body+'\n\n📌 Maklumat produk\n• Produk: '+n+(ciri?'\n• Keistimewaan: '+ciri.replace(/\.$/,''):'')+'\n• Harga: '+hs+(pkBlok?'\n\n'+pkBlok:'')+'\n\n🛒 Cara tempah\n1. WhatsApp / PM saya\n2. Nyatakan kuantiti dan tarikh\n3. Saya sahkan dan sediakan\n\n'+cta+'\n\n'+tagN+' '+tags;
+    }
+    return txt.replace(/\{n\}/g,n).replace(/\{j\}/g,data.jenis);
+  }
+  var okTimer={};
+  function salin(t,okId){
+    var ok=$(okId);
+    var done=function(){ok.textContent='Disalin ✓';clearTimeout(okTimer[okId]);okTimer[okId]=setTimeout(function(){ok.textContent=''},1800)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}else fb(t,done);
+  }
+  function semuaCaption(){
+    var out=[]; for(var i=0;i<3;i++) out.push('--- Caption '+(i+1)+' ---\n'+bina(picks[i]));
+    return out.join('\n\n');
+  }
+  function ringkasan(){
+    var kos=data.kos, L=['RINGKASAN HARGA: '+data.nama,'Kos bahan seunit: '+rm(data.kBahan),'Kos pembungkusan: '+rm(data.kPek),'Kos gas & upah seunit: '+rm(data.kLain),'Jumlah kos seunit: '+rm(kos),''];
+    harga.forEach(function(h,i){
+      var u=h.v-kos;
+      L.push((i===pilih?'> ':'  ')+h.t+': '+rm(h.v)+' / '+data.jenis+'  (untung '+rm(u)+', markup '+(kos>0?(u/kos*100).toFixed(0):0)+'%, margin '+(h.v>0?(u/h.v*100).toFixed(0):0)+'%)');
+    });
+    L.push('(> = harga dipilih)');
+    if(data.pas>0){ var d=harga[pilih].v-data.pas; L.push('','Harga pasaran: '+rm(data.pas),'Beza dengan harga dipilih: '+(Math.abs(d)<0.005?'sama':(d>0?'lebih tinggi ':'lebih rendah ')+rm(Math.abs(d)))); }
+    L.push('','HARGA PAKEJ (diskaun '+($('diskaun').value)+'%)');
+    data.pakej.forEach(function(p){L.push('  '+p.n+' '+data.jenis+': '+rm(p.pk)+'  (untung '+rm(p.u)+', margin '+p.m.toFixed(0)+'%'+(p.u<0?', RUGI':'')+')')});
+    var n=Math.max(0,parseFloat($('bil').value)||0), u=harga[pilih].v-kos;
+    L.push('','Jika jual '+n+' '+data.jenis+' sehari: untung '+rm(u*n)+' sehari, '+rm(u*n*26)+' untuk 26 hari');
+    return L.join('\n');
+  }
+  function captions(){
+    if(!picks.length) baharu();
+    var out=$('caps'); out.innerHTML='';
+    for(var i=0;i<3;i++){
+      var txt=bina(picks[i]);
+      var box=document.createElement('div');
+      box.innerHTML='<span class="tag">Caption '+(i+1)+'</span><div class="cap"></div><button class="small">Salin</button><span class="ok"></span>';
+      box.querySelector('.cap').textContent=txt;
+      (function(b,t){
+        b.querySelector('button').onclick=function(){
+          var ok=b.querySelector('.ok');
+          var done=function(){ok.textContent='Disalin ✓';setTimeout(function(){ok.textContent=''},1800)};
+          if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb(t,done)})}else fb(t,done);
+        };
+      })(box,txt);
+      out.appendChild(box);
+    }
+  }
+  function fb(t,done){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(a)}
+
+  $('btnKira').onclick=kira;
+  $('diskaun').onchange=function(){if(data.nama){pakej();captions()}};
+  $('guna_pakej').onchange=function(){if(data.nama)captions()};
+  $('btnSemua').onclick=function(){salin(semuaCaption(),'okSemua')};
+  $('btnRingkas').onclick=function(){salin(ringkasan(),'okRingkas')};
+  $('btnCetak').onclick=function(){window.print()};
+  $('platform').onchange=function(){if(data.nama){data.platform=this.value;captions()}};
+  $('btnLagi').onclick=function(){baharu();captions()};
+  $('bil').oninput=hitungHari;
+  $('stail').onchange=function(){if(data.nama){data.stail=this.value;baharu();captions()}};
+})();
+</script>
+</body>
+</html>
